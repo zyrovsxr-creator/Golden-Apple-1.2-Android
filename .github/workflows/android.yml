@@ -50,8 +50,7 @@ jobs:
 
       - name: Patch Mobilecontrols for Golden Apple 1.2
         run: |
-          sed -i 's/^package;/package mobile;/g' source/mobile/*.hx
-          python3 -c 'import glob; [open(f,"w").write(open(f).read().replace("KadeEngineData.initSave();","").replace("KadeEngineData","flixel.FlxG.save.data")) for f in glob.glob("source/mobile/*.hx")]'
+          python3 -c 'import glob, re; [open(f,"w").write(re.sub(r"package\s*;", "package mobile;", open(f).read(), count=1).replace("KadeEngineData.initSave();","").replace("KadeEngineData","flixel.FlxG.save.data")) for f in glob.glob("source/mobile/*.hx")]'
 
       - name: Configure Lime Android SDK/NDK paths
         run: |
