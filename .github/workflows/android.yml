@@ -48,8 +48,9 @@ jobs:
           haxelib run lime setup -y
           haxelib run lime setup android -y
 
-      - name: Patch Mobilecontrols for Golden Apple 1.2
+      - name: Patch Project & Mobilecontrols for Golden Apple 1.2
         run: |
+          sed -i 's/gapple1\.2/gapple12/g' Project.xml
           cat << 'EOF' > source/KadeEngineData.hx
           package;
           import flixel.FlxG;
@@ -115,10 +116,10 @@ jobs:
 
       - name: Build Android APK
         run: |
-          haxelib run lime build android -release
+          haxelib run lime build android -debug
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Golden-Apple-1.2-Android-APK
-          path: export/release/android/bin/app/build/outputs/apk/release/*.apk
+          path: export/debug/android/bin/app/build/outputs/apk/debug/*.apk
