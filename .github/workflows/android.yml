@@ -51,10 +51,12 @@ jobs:
       - name: Patch Mobilecontrols for Golden Apple 1.2
         run: |
           python3 -c '
-          import glob
+          import glob, re
           for f in glob.glob("source/mobile/*.hx"):
               s = open(f).read().replace("KadeEngineData.initSave();", "").replace("KadeEngineData", "flixel.FlxG.save.data")
-              if not s.lstrip().startswith("package mobile"):
+              if re.search(r"^\s*package\b[^;]*;", s, flags=re.M):
+                  s = re.sub(r"^\s*package\b[^;]*;", "package mobile;", s, count=1, flags=re.M)
+              else:
                   s = "package mobile;\n" + s
               open(f, "w").write(s)
           '
