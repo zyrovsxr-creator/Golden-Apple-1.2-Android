@@ -118,8 +118,14 @@ jobs:
         run: |
           haxelib run lime build android -release
 
+      - name: Sign Release APK
+        run: |
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          APK_PATH=$(find export -name "*.apk" | head -n 1)
+          jarsigner -verbose -sigalg SHA1withRSA -digestalg SHA1 -keystore debug.keystore -storepass android "$APK_PATH" androiddebugkey
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Golden-Apple-1.2-Android-APK
-          path: export/release/android/bin/app/build/outputs/apk/release/*.apk
+          path: export/**/*.apk
