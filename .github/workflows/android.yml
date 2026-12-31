@@ -42,10 +42,16 @@ jobs:
           haxelib install actuate 1.8.9 --always
           haxelib install newgrounds 1.1.5 --always
           sed -i 's/#error/\/\/#error/g' ~/haxelib/newgrounds/1,1,5/lib/Source/io/newgrounds/NGLite.hx
+          sed -i 's/#if android/#if false/g' ~/haxelib/newgrounds/1,1,5/lib/Source/io/newgrounds/NG.hx
           haxelib install polymod --always
           haxelib install extension-webm --always
           haxelib run lime setup -y
           haxelib run lime setup android -y
+
+      - name: Patch Mobilecontrols for Golden Apple 1.2
+        run: |
+          python3 -c 'import os; p="source/mobile/Mobilecontrols.hx"; s=open(p).read().replace("KadeEngineData.initSave();","").replace("KadeEngineData","flixel.FlxG.save.data") if os.path.exists(p) else ""; open(p,"w").write(s) if s else None'
+          python3 -c 'import glob; [open(f,"w").write(open(f).read().replace("KadeEngineData.initSave();","").replace("KadeEngineData","flixel.FlxG.save.data")) for f in glob.glob("source/mobile/*.hx")]'
 
       - name: Configure Lime Android SDK/NDK paths
         run: |
