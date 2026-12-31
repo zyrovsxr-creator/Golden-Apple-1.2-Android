@@ -50,14 +50,54 @@ jobs:
 
       - name: Patch Mobilecontrols for Golden Apple 1.2
         run: |
+          cat << 'EOF' > source/KadeEngineData.hx
+          package;
+          import flixel.FlxG;
+          class KadeEngineData {
+              public function new() {}
+              public static function initSave():Void {
+                  if (FlxG.save.data.controlsMode == null) FlxG.save.data.controlsMode = 3;
+              }
+              public function getcontrolmode():Int {
+                  if (FlxG.save.data.controlsMode == null) FlxG.save.data.controlsMode = 3;
+                  return FlxG.save.data.controlsMode;
+              }
+              public function setcontrolmode(mode:Int = 3):Int {
+                  FlxG.save.data.controlsMode = mode;
+                  FlxG.save.flush();
+                  return mode;
+              }
+              public function savecustom(_pad:Dynamic):Void {
+                  FlxG.save.data.buttons = [];
+                  for (buttons in _pad) {
+                      FlxG.save.data.buttons.push(flixel.math.FlxPoint.get(buttons.x, buttons.y));
+                  }
+                  FlxG.save.flush();
+              }
+              public function loadcustom(_pad:Dynamic):Dynamic {
+                  var points:Array<flixel.math.FlxPoint> = [];
+                  if (FlxG.save.data.buttons != null) {
+                      for (point in cast(FlxG.save.data.buttons, Array<Dynamic>)) {
+                          points.push(flixel.math.FlxPoint.get(point.x, point.y));
+                      }
+                  }
+                  if (points.length == 0) return _pad;
+                  var i:Int = 0;
+                  for (buttons in _pad) {
+                      if (i < points.length) {
+                          buttons.x = points[i].x;
+                          buttons.y = points[i].y;
+                      }
+                      i++;
+                  }
+                  return _pad;
+              }
+          }
+          EOF
           python3 -c '
           import glob, re
           for f in glob.glob("source/mobile/*.hx"):
               s = open(f).read()
-              s = re.sub(r"import\s+KadeEngineData\s*;\s*", "", s)
-              s = re.sub(r"KadeEngineData\s*\.\s*initSave\s*\(\s*\)\s*;?", "", s)
-              s = re.sub(r"KadeEngineData\s*\.\s*save\b", "flixel.FlxG.save", s)
-              s = re.sub(r"\bKadeEngineData\b", "Dynamic", s)
               if re.search(r"^\s*package\b[^;]*;", s, flags=re.M):
                   s = re.sub(r"^\s*package\b[^;]*;", "package mobile;", s, count=1, flags=re.M)
               else:
