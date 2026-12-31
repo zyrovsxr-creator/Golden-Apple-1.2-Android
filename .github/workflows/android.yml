@@ -54,18 +54,16 @@ jobs:
           import glob, re
           for f in glob.glob("source/mobile/*.hx"):
               s = open(f).read()
-              s = s.replace("FlxG.save.data.save", "FlxG.save")
+              s = re.sub(r"import\s+KadeEngineData\s*;\s*", "", s)
               s = re.sub(r"KadeEngineData\s*\.\s*initSave\s*\(\s*\)\s*;?", "", s)
               s = re.sub(r"KadeEngineData\s*\.\s*save\b", "flixel.FlxG.save", s)
-              s = re.sub(r"\bKadeEngineData\b", "flixel.FlxG.save.data", s)
-              s = re.sub(r"flixel\.FlxG\.save\.data\s+save\b", "var save:flixel.util.FlxSave", s)
+              s = re.sub(r"\bKadeEngineData\b", "Dynamic", s)
               if re.search(r"^\s*package\b[^;]*;", s, flags=re.M):
                   s = re.sub(r"^\s*package\b[^;]*;", "package mobile;", s, count=1, flags=re.M)
               else:
                   s = "package mobile;\n" + s
               open(f, "w").write(s)
           '
-          nl -ba source/mobile/Mobilecontrols.hx | sed -n '1,35p'
 
       - name: Configure Lime Android SDK/NDK paths
         run: |
