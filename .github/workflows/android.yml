@@ -41,7 +41,7 @@ jobs:
           haxelib install hscript 2.4.0 --always
           haxelib install actuate 1.8.9 --always
           haxelib install newgrounds 1.1.5 --always
-          sed -i 's/#elseif (cpp || neko)/#elseif (cpp || neko || android)/g' ~/haxelib/newgrounds/1,1,5/lib/Source/io/newgrounds/NGLite.hx || true
+          python3 -c 'p="/home/runner/haxelib/newgrounds/1,1,5/lib/Source/io/newgrounds/NGLite.hx"; s=open(p).read().replace("cpp", "cpp || android"); open(p,"w").write(s)'
           haxelib install polymod --always
           haxelib install extension-webm --always
           haxelib run lime setup -y
