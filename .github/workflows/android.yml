@@ -42,7 +42,7 @@ jobs:
           haxelib install actuate 1.8.9 --always
           haxelib install newgrounds 1.1.5 --always
           sed -i 's/#error/\/\/#error/g' ~/haxelib/newgrounds/1,1,5/lib/Source/io/newgrounds/NGLite.hx
-          sed -i 's/#if android/#if false/g' ~/haxelib/newgrounds/1,1,5/lib/Source/io/newgrounds/NG.hx
+          sed -i 's/package io.newgrounds;/package io.newgrounds;\n#if android\nimport lime.system.JNI;\n#end/g' ~/haxelib/newgrounds/1,1,5/lib/Source/io/newgrounds/NG.hx
           haxelib install polymod --always
           haxelib install extension-webm --always
           haxelib run lime setup -y
@@ -53,7 +53,10 @@ jobs:
           python3 -c '
           import glob, re
           for f in glob.glob("source/mobile/*.hx"):
-              s = open(f).read().replace("KadeEngineData.initSave();", "").replace("KadeEngineData", "flixel.FlxG.save.data")
+              s = open(f).read()
+              s = s.replace("KadeEngineData.initSave();", "")
+              s = s.replace("KadeEngineData.save", "flixel.FlxG.save")
+              s = s.replace("KadeEngineData", "flixel.FlxG.save.data")
               if re.search(r"^\s*package\b[^;]*;", s, flags=re.M):
                   s = re.sub(r"^\s*package\b[^;]*;", "package mobile;", s, count=1, flags=re.M)
               else:
