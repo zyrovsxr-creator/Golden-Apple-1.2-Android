@@ -53,6 +53,7 @@ jobs:
           cat << 'EOF' > source/KadeEngineData.hx
           package;
           import flixel.FlxG;
+          import mobile.FlxVirtualPad;
           class KadeEngineData {
               public function new() {}
               public static function initSave():Void {
@@ -67,14 +68,14 @@ jobs:
                   FlxG.save.flush();
                   return mode;
               }
-              public function savecustom(_pad:Dynamic):Void {
+              public function savecustom(_pad:FlxVirtualPad):Void {
                   FlxG.save.data.buttons = [];
                   for (buttons in _pad) {
                       FlxG.save.data.buttons.push(flixel.math.FlxPoint.get(buttons.x, buttons.y));
                   }
                   FlxG.save.flush();
               }
-              public function loadcustom(_pad:Dynamic):Dynamic {
+              public function loadcustom(_pad:FlxVirtualPad):FlxVirtualPad {
                   var points:Array<flixel.math.FlxPoint> = [];
                   if (FlxG.save.data.buttons != null) {
                       for (point in cast(FlxG.save.data.buttons, Array<Dynamic>)) {
